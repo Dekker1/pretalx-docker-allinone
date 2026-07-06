@@ -1,0 +1,2 @@
+# Local persistent data (bind mount target from docker-compose.yml)
+/data/

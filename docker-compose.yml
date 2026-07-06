@@ -1,0 +1,37 @@
+# Example docker-compose / podman-compose setup for the all-in-one pretalx image.
+#
+# The single service bundles the pretalx web app, a celery worker, and redis.
+# All persistent state lives in the ./data bind mount so restarts and image
+# upgrades never lose data. Put your reverse proxy (nginx) in front of the
+# published port -- see reverse-proxy/nginx.conf.example and the README.
+
+services:
+  pretalx:
+    image: ghcr.io/dekker1/pretalx-docker-allinone:latest
+    restart: unless-stopped
+    ports:
+      # host:container -- expose the container's port 80 on a local port that
+      # your host nginx proxies to. Bind to 127.0.0.1 so only the reverse proxy
+      # can reach it.
+      - "127.0.0.1:8080:80"
+    volumes:
+      # Bind mount (not a named volume) so the host nginx can serve
+      # ./data/static and ./data/media directly from the filesystem.
+      - ./data:/data
+    environment:
+      # Public URL pretalx renders into emails, feeds and absolute links.
+      PRETALX_SITE_URL: "https://pretalx.example.com"
+      PRETALX_TIME_ZONE: "Europe/Amsterdam"
+      PRETALX_LANGUAGE_CODE: "en"
+
+      # Outgoing mail (required for account activation, review invites, etc.).
+      PRETALX_MAIL_FROM: "cfp@example.com"
+      PRETALX_MAIL_HOST: "smtp.example.com"
+      PRETALX_MAIL_PORT: "587"
+      PRETALX_MAIL_USER: "cfp@example.com"
+      PRETALX_MAIL_PASSWORD: "change-me"
+      PRETALX_MAIL_TLS: "True"
+      PRETALX_MAIL_SSL: "False"
+
+      # Optional: number of gunicorn workers (default 3).
+      # GUNICORN_WORKERS: "3"
