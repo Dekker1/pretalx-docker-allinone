@@ -1,5 +1,10 @@
 # pretalx — all-in-one Docker image
 
+> ### Bundled pretalx version: **2026.2.1**
+>
+> The version is pinned via the `PRETALX_VERSION` build arg in the
+> [`Dockerfile`](./Dockerfile). To upgrade, bump it there (and this line) and rebuild.
+
 A single, self-contained container image for [pretalx](https://pretalx.org), the
 open-source conference call-for-papers and proposal-reviewing tool.
 
@@ -182,6 +187,15 @@ mount. Migrations and static files are applied automatically on start:
 ```bash
 docker compose pull && docker compose up -d
 # or: docker pull ghcr.io/dekker1/pretalx-docker-allinone:latest && recreate
+```
+
+The pretalx version is pinned in the image (`PRETALX_VERSION`), so pulling a new
+image is what moves pretalx forward — a rebuild of the same tag will not silently
+change versions. Check what an image contains with:
+
+```bash
+docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' \
+  ghcr.io/dekker1/pretalx-docker-allinone:latest
 ```
 
 **Management commands** — run any pretalx/Django command via `exec`:

@@ -32,13 +32,28 @@ server {
         expires 7d;
     }
 
-    # User uploads. Served as attachments (downloads), never inline, and with
-    # directory listing disabled.
+    # User uploads. Served as attachments (downloads), never sniffed, with
+    # directory listing disabled. `root` (not `alias`) so the regex location
+    # below reuses the same path mapping.
     location /media/ {
-        alias /srv/pretalx/media/;
+        root /srv/pretalx;
         add_header Content-Disposition attachment;
+        add_header X-Content-Type-Options nosniff;
         autoindex off;
         expires 7d;
+    }
+
+    # Regex locations take precedence over prefix ones: force a harmless,
+    # non-executable Content-Type for uploads that would otherwise be served as
+    # HTML/SVG/JavaScript. Scoped to those extensions so real images still
+    # render inline (avatars, event logos).
+    location ~* ^/media/.+\.(html?|xhtml|svgz?|m?js)$ {
+        root /srv/pretalx;
+        types { }
+        default_type text/plain;
+        add_header Content-Disposition attachment;
+        add_header X-Content-Type-Options nosniff;
+        autoindex off;
     }
 
     # Everything else goes to gunicorn inside the container.
